@@ -624,26 +624,25 @@ html[data-phone="loading"] .rf-caption {
     );
     .rf-signature {
       position: relative;
-      display: flex;
-      align-items: center;
-      gap: 0.16em;
-      font:
-        650 clamp(38px, 10vw, 94px)/1 RFSpace,
-        sans-serif;
-      letter-spacing: -0.07em;
-      svg {
-        width: 1.06em;
-        color: var(--accent);
-        animation: rf-mark 0.78s cubic-bezier(0.2, 0.78, 0.22, 1) both;
+      display: block;
+      width: 79vw;
+      max-width: 560px;
+      @media (max-height: 520px) {
+        max-width: 105vh;
       }
-      span {
-        animation: rf-type 0.72s 0.24s cubic-bezier(0.18, 0.8, 0.24, 1) both;
+      // One vector and one transform keep the mark aligned at every font load speed.
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        transform-origin: 50% 50%;
+        animation: rf-brand 1.12s cubic-bezier(0.2, 0.72, 0.25, 1) both;
       }
       &:after {
         content: "";
         position: absolute;
         left: 0;
-        bottom: -0.36em;
+        bottom: -24%;
         width: 100%;
         height: 2px;
         background: linear-gradient(
@@ -666,7 +665,7 @@ html[data-phone="loading"] .rf-caption {
   }
   html[data-opening="reveal"] .rf-opening {
     pointer-events: none;
-    animation: rf-exit 0.52s ease-in both;
+    animation: rf-exit 0.65s cubic-bezier(0.4, 0, 0.2, 1) both;
   }
   html[data-opening="reveal"] .rf-intro > * {
     animation: rf-rise 0.65s 0.3s cubic-bezier(0.2, 0.78, 0.22, 1) backwards;
@@ -681,27 +680,14 @@ html[data-phone="loading"] .rf-caption {
     animation: rf-pulse 1s ease-in-out infinite alternate;
   }
 }
-@keyframes rf-mark {
+@keyframes rf-brand {
   from {
     opacity: 0;
-    transform: scale(0.4) rotate(-55deg);
-  }
-  70% {
-    transform: scale(1.1) rotate(4deg);
+    transform: translate3d(0, 16px, 0) scale(0.94);
   }
   to {
     opacity: 1;
-    transform: none;
-  }
-}
-@keyframes rf-type {
-  from {
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-12px);
-  }
-  to {
-    clip-path: inset(0 -10% 0 0);
-    transform: none;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 @keyframes rf-line {
@@ -717,7 +703,7 @@ html[data-phone="loading"] .rf-caption {
 @keyframes rf-exit {
   to {
     opacity: 0;
-    transform: scale(1.12);
+    transform: scale(1.035);
   }
 }
 @keyframes rf-rise {

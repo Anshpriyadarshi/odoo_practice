@@ -30,10 +30,10 @@ if first:
     path = Path("addons/repairflow/tools/demo.py")
     exec(compile(path.read_bytes(), str(path), "exec"), {"env":env})
 # Refresh only the module's website templates on existing installations.
-if params.get_param("repairflow.web_revision") != "ember-cinema-2":
+if params.get_param("repairflow.web_revision") != "ember-brand-1":
     if not first:
         from odoo.tools import convert_file
         convert_file(env, "repairflow", "views/site.xml", {}, mode="update")
-    params.set_param("repairflow.web_revision", "ember-cinema-2")
+    params.set_param("repairflow.web_revision", "ember-brand-1")
 env.cr.commit()
 print("RepairFlow configuration ready")
