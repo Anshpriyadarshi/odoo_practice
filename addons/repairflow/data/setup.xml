@@ -1,0 +1,10 @@
+<odoo noupdate="1">
+ <record id="gate" model="rf.gate"><field name="nonce">start</field></record>
+ <record id="number" model="ir.sequence">
+  <field name="name">RepairFlow</field><field name="code">rf.job</field>
+  <field name="prefix">RF-</field><field name="padding">5</field><field name="company_id" eval="False"/>
+ </record>
+ <record id="labour" model="product.product">
+  <field name="name">Repair labour</field><field name="type">service</field>
+ </record>
+</odoo>

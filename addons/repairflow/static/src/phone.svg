@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="800" viewBox="0 0 700 800">
+<defs>
+ <linearGradient id="rim"><stop stop-color="#777"/><stop offset=".2" stop-color="#181920"/><stop offset=".8" stop-color="#393838"/><stop offset="1" stop-color="#bda889"/></linearGradient>
+ <linearGradient id="gold" x2=".9" y2=".3"><stop stop-color="#71300b"/><stop offset=".35" stop-color="#ff8114"/><stop offset=".6" stop-color="#ffd05a"/><stop offset=".8" stop-color="#f67409"/><stop offset="1" stop-color="#281302"/></linearGradient>
+ <clipPath id="display"><rect width="290" height="605" rx="39"/></clipPath>
+</defs>
+<g transform="translate(350 395) rotate(18) translate(-145 -300)">
+ <rect x="-26" y="-7" width="325" height="627" rx="51" fill="url(#rim)"/>
+ <rect x="-9" y="-10" width="308" height="625" rx="47" stroke="#938976" stroke-width="3" fill="#0a0a0a"/>
+ <g clip-path="url(#display)">
+ <rect width="290" height="605" fill="#1d1716"/>
+ <path fill="url(#gold)" d="M-100 470Q310 280 140 -60L480 -50Q240 330 70 640H-10Z"/>
+ <path fill="url(#gold)" d="M-20 580Q400 100 370 300L150 700H-10Z"/>
+ <path fill="none" stroke="#eee" stroke-opacity=".8" stroke-width="1.6" d="M0 90L92 160 30 130 0 139M126 0L96 115 92 160 0 285M34 0L40 72 92 160 163 256 170 323 290 530M92 160L130 118 290 89M292 230L228 178 92 160 82 271 20 410M28 114L72 86 112 99 130 134 180 169 143 214 74 223 35 180Z"/>
+ <rect x="109" y="12" width="72" height="19" rx="10" fill="black"/>
+ </g>
+</g></svg>

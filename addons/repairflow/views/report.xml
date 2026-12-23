@@ -1,0 +1,23 @@
+<odoo>
+ <record id="card_action" model="ir.actions.report">
+  <field name="name">Repair job card</field><field name="model">rf.job</field>
+  <field name="binding_model_id" ref="model_rf_job"/>
+  <field name="report_type">qweb-html</field><field name="report_name">repairflow.card</field>
+ </record>
+ <template id="card">
+  <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout">
+   <div class="page">
+    <img t-att-src="o._qr()" style="float:right;width:160px" alt="Track repair"/>
+    <h1>RepairFlow · <span t-field="o.name"/></h1>
+    <h3><span t-field="o.customer"/> · <span t-field="o.brand"/> <span t-field="o.device"/></h3>
+    <p>Booked <span t-field="o.create_date"/> · Completed <span t-field="o.completed"/></p>
+    <p>Technician <span t-field="o.tech_id"/> · <span t-field="o.stage"/></p>
+    <p>Issue — <span t-field="o.issue"/></p><p>Diagnosis — <span t-field="o.diagnosis"/></p>
+    <p>Part — <span t-field="o.part_id"/> · <span t-field="o.part_cost"/></p>
+    <p>Labour <span t-field="o.labour"/> · Tax component <span t-field="o.tax"/></p>
+    <h3>Quote <span t-field="o.total"/> · <span t-field="o.decision"/></h3>
+    <a t-att-href="o._url()" t-out="o._url()"/>
+   </div>
+  </t></t></t>
+ </template>
+</odoo>

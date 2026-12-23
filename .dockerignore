@@ -1,0 +1,7 @@
+*
+!addons/
+!addons/**
+!launch.py
+!configure.py
+!heartbeat.py
+**/__pycache__/

@@ -1,0 +1,147 @@
+<odoo>
+ <template id="layout" name="RepairFlow layout">
+  <t t-call="website.layout">
+   <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
+   <t t-set="additional_title">RepairFlow</t>
+   <div id="wrap" class="rf">
+    <nav class="rf-shell" aria-label="RepairFlow">
+     <a href="/repairflow" class="rf-logo" aria-label="RepairFlow home"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path fill="#ffb020" d="M6 3h18l7 7-4 11-7 2 7 10h-9L9 19l2-4h10l2-5H4zM4 16h5L5 33H0z"/></svg>RepairFlow</a>
+     <div class="rf-links"><a href="/repairflow">Home</a><a href="/repairflow#process">How it works</a><a href="/my/repairs">Track repair</a></div>
+     <div><a t-if="request.env.user._is_public()" href="/web/login?redirect=/my/repairs">Sign in</a>
+      <a t-else="" href="/my/home">Account</a>
+      <a class="rf-btn smallbtn" href="/repairflow/book">Book a repair <span><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></a></div>
+    </nav>
+    <t t-out="0"/>
+    <div class="rf-foot rf-shell"><strong>RepairFlow</strong><a href="/my/repairs">My repairs <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
+   </div>
+  </t>
+ </template>
+ <template id="home" name="RepairFlow home">
+  <t t-call="repairflow.layout">
+   <section class="rf-show" id="rf-scene">
+    <div class="rf-shell rf-hero">
+     <div class="rf-intro">
+      <div class="rf-tag"><i/> Smartphone repair</div>
+      <h1>A broken screen.<br/>A clear repair<br/>process.</h1>
+      <p>Book your repair, approve the cost and follow every step until your phone is ready.</p>
+      <div class="rf-actions"><a class="rf-btn" href="/repairflow/book">Book a repair <span><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></a><a class="rf-btn ghost" href="/my/repairs">Track my repair <span>→</span></a></div>
+      <a class="rf-scroll" href="#process"><b>↓</b> Scroll to explore</a>
+     </div>
+     <div class="rf-art" role="img" aria-label="A cracked smartphone separates into layers and receives a new display">
+      <img src="/repairflow/static/src/phone.svg" alt="Cracked phone"/>
+      <canvas aria-hidden="true"/>
+      <span class="rf-cross">+</span><span class="rf-cross other">+</span>
+      <div class="rf-caption"><i/> <span>01 / 06</span> <b>Inspection</b></div>
+     </div>
+    </div>
+   </section>
+   <section id="process" class="rf-shell rf-section">
+    <div class="rf-tag">How it works</div><h2>From drop-off to pickup.</h2>
+    <div class="rf-steps">
+     <article><small>01</small><h3>Book a visit</h3><p>Tell us what happened. Bring your phone to the workshop for inspection.</p></article>
+     <article><small>02</small><h3>Approve the cost</h3><p>Review the part, labour and tax. We check stock when you approve.</p></article>
+     <article><small>03</small><h3>Collect your phone</h3><p>Follow the repair online. Collect your phone after it passes the quality check.</p></article>
+    </div>
+   </section>
+   <section class="rf-shell rf-section rf-pair"><div><div class="rf-tag">Tracking preview</div><h2>See where your repair stands.</h2><a href="/my/repairs" class="rf-btn ghost">Track my repair →</a></div>
+    <ol class="rf-timeline"><li class="past">Quote approved</li><li class="past">Part reserved</li><li class="current">Repair in progress</li><li>Quality check</li><li>Ready for collection</li></ol>
+   </section>
+   <section class="rf-shell rf-section"><h2>Ready to fix your phone?</h2><a href="/repairflow/book" class="rf-btn">Book a repair <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></section>
+   <script defer="defer" src="/repairflow/static/lib/gsap.min.js"></script>
+   <script defer="defer" src="/repairflow/static/lib/ScrollTrigger.min.js"></script>
+   <script type="module" src="/repairflow/static/src/scene.js"></script>
+  </t>
+ </template>
+ <template id="book" name="Book a repair">
+  <t t-call="repairflow.layout">
+   <section class="rf-shell rf-section">
+    <div class="rf-tag">Device intake</div><h1>Book a repair</h1>
+    <p t-if="error" class="rf-error" role="alert" t-out="error"/>
+    <form method="post" class="rf-grid" action="/repairflow/book">
+     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+     <input type="hidden" name="token" t-att-value="token"/>
+     <label t-foreach="[('customer','Customer name','text'),('phone','Contact number','tel'),('email','Email address','email'),('visit','Preferred visit date','date'),('brand','Phone brand','text'),('device','Phone model','text')]" t-as="f">
+      <t t-out="f[1]"/><input t-att-name="f[0]" t-att-type="f[2]" t-att-min="today if f[0]=='visit' else None" t-att-value="v.get(f[0])" required="required" maxlength="150"/>
+     </label>
+     <label>Problem category<select name="category" required="required"><option value="">Choose a problem</option><option t-foreach="categories" t-as="c" t-att-value="c[0]" t-att-selected="v.get('category')==c[0]" t-out="c[1]"/></select></label>
+     <label>Problem description<textarea name="issue" required="required" maxlength="1500" t-out="v.get('issue','')"/></label>
+     <div><button class="rf-btn">Submit booking <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+    </form>
+   </section>
+  </t>
+ </template>
+ <template id="repairs" name="My repairs">
+  <t t-call="repairflow.layout">
+   <section class="rf-shell rf-section">
+    <h1>My repairs</h1>
+    <t t-foreach="['Current repairs','Repair history']" t-as="title">
+     <h3 t-out="title"/>
+     <t t-set="group" t-value="jobs.filtered(lambda x: (x.stage in ('done','cancel')) == bool(title_index))"/>
+     <p t-if="not group">No records here yet.</p>
+     <a t-foreach="group" t-as="j" class="rf-row" t-att-href="'/my/repairs/%d'%j.id">
+      <strong t-field="j.name"/><span><t t-out="j.brand"/> <t t-out="j.device"/> · <t t-out="j.issue"/></span>
+      <span t-field="j.visit"/><b t-out="labels[j.stage]"/> →
+     </a>
+    </t>
+    <a href="/repairflow/book" class="rf-btn">Book a repair <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+   </section>
+  </t>
+ </template>
+ <template id="detail" name="Repair tracker">
+  <t t-call="repairflow.layout">
+   <section class="rf-shell rf-section" t-att-data-rf-state="j._fingerprint()" t-att-data-key="j.id">
+    <a href="/my/repairs">← My repairs</a>
+    <p t-if="created" role="status" class="rf-success">Booking received. Keep this reference.</p>
+    <p t-if="error" role="alert" class="rf-error" t-out="error"/>
+    <p class="rf-error" id="rf-network" role="alert" hidden="hidden">Unable to refresh. Showing the last confirmed update.</p>
+    <h1><t t-out="j.name"/> · <t t-out="j.brand"/> <t t-out="j.device"/></h1>
+    <div class="rf-pair">
+     <div>
+      <div class="rf-tag" id="rf-state" t-out="labels[j.stage]"/>
+      <p t-if="j.stage=='waiting'">Your quotation is approved. We are waiting for a replacement part.</p>
+      <p><span t-field="j.visit"/> · <t t-out="j.issue"/></p>
+      <div class="rf-box" t-if="j.decision!='draft'">
+       <h3>Quote v<t t-out="j.version"/> · <span t-field="j.decision"/></h3>
+       <p t-out="j.diagnosis"/>
+       <div class="rf-row"><t t-out="j.part_id.name"/><span t-field="j.part_cost"/></div>
+       <div class="rf-row">Labour <span t-field="j.labour"/></div>
+       <div class="rf-row">Tax in total <span t-field="j.tax"/></div>
+       <div class="rf-row"><strong>Total</strong><strong t-field="j.total"/></div>
+       <form t-if="j.stage=='quote'" method="post" class="rf-actions">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="version" t-att-value="j.version"/>
+        <button class="rf-btn" name="answer" value="yes">Approve quote</button>
+        <button class="rf-btn ghost" name="answer" value="no">Reject quote</button>
+       </form>
+      </div>
+      <p t-if="j.completed">Collected <span t-field="j.completed"/></p>
+      <t t-if="j.invoice_id and j.invoice_id.state=='posted'">
+       <a class="rf-btn" t-att-href="'/my/invoices/%d'%j.invoice_id.id">View invoice <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+       <span t-field="j.invoice_id.payment_state"/>
+      </t>
+      <p t-if="j.invoice_id and j.invoice_id.state=='draft'">Invoice in draft</p>
+      <div><img class="rf-qr" t-att-src="j._qr()" alt="Scan to track this repair"/><a t-att-href="'/my/repairs/%d'%j.id">Tracking link</a></div>
+     </div>
+     <ol class="rf-timeline">
+      <li t-foreach="route" t-as="s" t-att-class="'current' if s==j.stage else ('past' if s_index &lt; route.index(j.stage) else '')" t-out="labels[s]"/>
+     </ol>
+    </div>
+   </section>
+  </t>
+ </template>
+ <template id="operations" name="Workshop operations">
+  <t t-call="repairflow.layout"><section class="rf-shell rf-section">
+   <h1>Workshop operations</h1>
+   <div class="rf-grid">
+    <div t-foreach="cards" t-as="c" class="rf-row"><t t-out="c[0]"/><strong t-out="c[1]"/></div>
+    <t t-foreach="[('Technician workload',team),('Categories',categories.items())]" t-as="table">
+     <div><h3 t-out="table[0]"/><div t-foreach="table[1]" t-as="r" class="rf-row"><t t-out="r[0]"/><strong t-out="r[1]"/></div></div>
+    </t>
+   </div>
+   <h3>Open jobs</h3><p t-if="not active">No open repairs.</p>
+   <a class="rf-row" t-foreach="active" t-as="j" t-att-href="'/odoo/rf.job/%d'%j.id"><strong t-field="j.name"/><span t-out="j.device"/><span t-out="j.tech_id.name or 'Unassigned'"/><span t-out="labels[j.stage]"/> <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+  </section></t>
+ </template>
+ <template id="portal_link" inherit_id="portal.portal_my_home">
+  <xpath expr="//div[hasclass('o_portal_docs')]" position="before"><a class="btn btn-primary mb-3" href="/my/repairs">My repairs</a></xpath>
+ </template>
+</odoo>
