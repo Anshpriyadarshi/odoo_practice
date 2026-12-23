@@ -1,6 +1,94 @@
 // One on-demand renderer. Scroll progress drives all transforms.
 const root = document.querySelector("#rf-scene");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+// Run before the optional 3D libraries load. The poster and WebGL canvas
+// share one move so the handoff doesn't restart the entrance.
+function enterHome() {
+  if (!root || motion.matches || !root.animate || scrollY || location.hash)
+    return;
+  const animations = [];
+  function enter(el, frames, duration, delay = 0) {
+    if (!el) return;
+    animations.push(
+      el.animate(frames, {
+        id: "rf-entry",
+        duration,
+        delay,
+        fill: "backwards",
+        easing: "cubic-bezier(.2,.78,.22,1)",
+      }),
+    );
+  }
+  const settled = { opacity: 1, transform: "none" };
+  enter(
+    document.querySelector(".rf-logo svg"),
+    [
+      { opacity: 0.25, transform: "rotate(-32deg) scale(.55)" },
+      { opacity: 1, transform: "rotate(5deg) scale(1.08)", offset: 0.68 },
+      settled,
+    ],
+    560,
+  );
+  [".rf-tag", "h1", "p", ".rf-actions", ".rf-scroll"].forEach((selector, i) => {
+    enter(
+      root.querySelector(".rf-intro " + selector),
+      [
+        {
+          opacity: selector === ".rf-actions" ? 0.7 : 0.18,
+          transform: "translateY(" + (i === 1 ? 34 : 16) + "px)",
+        },
+        settled,
+      ],
+      540,
+      i * 85,
+    );
+  });
+  root.querySelectorAll(".rf-art img, .rf-art canvas").forEach((el) => {
+    enter(
+      el,
+      [
+        {
+          opacity: 0.15,
+          transform: "translate(10%, 8%) rotate(-19deg) scale(.74)",
+        },
+        {
+          opacity: 1,
+          transform: "translate(0,-1%) rotate(1.5deg) scale(1.015)",
+          offset: 0.72,
+        },
+        settled,
+      ],
+      1050,
+    );
+  });
+  enter(
+    root.querySelector(".rf-caption"),
+    [{ opacity: 0 }, { opacity: 1 }],
+    340,
+    620,
+  );
+  const events = new AbortController();
+  function finish() {
+    events.abort();
+    animations.forEach((a) => a.cancel());
+  }
+  for (const name of [
+    "wheel",
+    "touchstart",
+    "keydown",
+    "pointerdown",
+    "pagehide",
+  ])
+    window.addEventListener(name, finish, {
+      passive: true,
+      signal: events.signal,
+    });
+  motion.addEventListener("change", finish, { signal: events.signal });
+  Promise.allSettled(animations.map((a) => a.finished)).then(() =>
+    events.abort(),
+  );
+}
+enterHome();
 if (
   root &&
   !motion.matches &&
@@ -494,12 +582,6 @@ function setup(T) {
         animation: tl,
         scrub: 0.35,
         invalidateOnRefresh: true,
-      });
-      gs.from(root.querySelector(".rf-intro"), {
-        y: 14,
-        opacity: 0.35,
-        duration: 0.55,
-        ease: "power2.out",
       });
       return () => st.kill();
     },
