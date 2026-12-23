@@ -29,5 +29,11 @@ if first:
     os.environ["RF_DEMO_DB"] = env.cr.dbname
     path = Path("addons/repairflow/tools/demo.py")
     exec(compile(path.read_bytes(), str(path), "exec"), {"env":env})
+# Refresh only the module's website templates on existing installations.
+if params.get_param("repairflow.web_revision") != "ember-2":
+    if not first:
+        from odoo.tools import convert_file
+        convert_file(env, "repairflow", "views/site.xml", {}, mode="update")
+    params.set_param("repairflow.web_revision", "ember-2")
 env.cr.commit()
 print("RepairFlow configuration ready")

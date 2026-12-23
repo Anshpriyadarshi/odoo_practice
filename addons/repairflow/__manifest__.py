@@ -16,9 +16,8 @@
         "views/report.xml",
     ],
     "assets": {
-        "web.assets_frontend": [
+        "repairflow.assets": [
             "repairflow/static/src/site.scss",
-            "repairflow/static/src/site.js",
         ]
     },
     "application": True,

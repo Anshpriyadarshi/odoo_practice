@@ -1,20 +1,39 @@
 <odoo>
- <template id="layout" name="RepairFlow layout">
-  <t t-call="website.layout">
-   <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
-   <t t-set="additional_title">RepairFlow</t>
+ <template id="layout" name="RepairFlow layout">&lt;!DOCTYPE html&gt;
+  <html lang="en">
+   <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>RepairFlow</title>
+    <link rel="icon" href="data:,"/>
+    <script>
+      let mode;
+      try { mode = localStorage.getItem("rf-theme"); } catch {}
+      document.documentElement.dataset.mode = ["light","dark"].includes(mode) ? mode :
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <t t-call-assets="repairflow.assets" t-js="false"/>
+    <script defer="defer" src="/repairflow/static/src/site.js?v=ember1"></script>
+   </head>
+   <body>
    <div id="wrap" class="rf">
     <nav class="rf-shell" aria-label="RepairFlow">
      <a href="/repairflow" class="rf-logo" aria-label="RepairFlow home"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path fill="#ffb020" d="M6 3h18l7 7-4 11-7 2 7 10h-9L9 19l2-4h10l2-5H4zM4 16h5L5 33H0z"/></svg>RepairFlow</a>
      <div class="rf-links"><a href="/repairflow">Home</a><a href="/repairflow#process">How it works</a><a href="/my/repairs">Track repair</a></div>
-     <div><a t-if="request.env.user._is_public()" href="/web/login?redirect=/my/repairs">Sign in</a>
+     <div>
+      <button type="button" class="rf-mode" aria-label="Dark mode" aria-pressed="false">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>
+      </button>
+      <a t-if="request.env.user._is_public()" href="/web/login?redirect=/my/repairs">Sign in</a>
       <a t-else="" href="/my/home">Account</a>
       <a class="rf-btn smallbtn" href="/repairflow/book">Book a repair <span><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></a></div>
     </nav>
     <t t-out="0"/>
     <div class="rf-foot rf-shell"><strong>RepairFlow</strong><a href="/my/repairs">My repairs <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
    </div>
-  </t>
+   </body>
+  </html>
  </template>
  <template id="home" name="RepairFlow home">
   <t t-call="repairflow.layout">
@@ -47,9 +66,7 @@
     <ol class="rf-timeline"><li class="past">Quote approved</li><li class="past">Part reserved</li><li class="current">Repair in progress</li><li>Quality check</li><li>Ready for collection</li></ol>
    </section>
    <section class="rf-shell rf-section"><h2>Ready to fix your phone?</h2><a href="/repairflow/book" class="rf-btn">Book a repair <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></section>
-   <script defer="defer" src="/repairflow/static/lib/gsap.min.js"></script>
-   <script defer="defer" src="/repairflow/static/lib/ScrollTrigger.min.js"></script>
-   <script type="module" src="/repairflow/static/src/scene.js"></script>
+   <script type="module" src="/repairflow/static/src/scene.js?v=ember1"></script>
   </t>
  </template>
  <template id="book" name="Book a repair">

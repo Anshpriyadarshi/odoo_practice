@@ -13,17 +13,127 @@
   src: url("/repairflow/static/lib/ibm-plex-mono-latin-400-normal.woff2");
   font-display: swap;
 }
+html {
+  --paper: #fff8f2;
+  --ink: #1b100f;
+  --muted: #574944;
+  --accent: #ba3815;
+  --line: #dccac1;
+  --edge: #937a70;
+  --field: #fff;
+  --glow: #ffdfcc;
+  --over: #952c12;
+  --danger: #ac1833;
+  --ok: #156b48;
+  color-scheme: light;
+}
+html[data-mode="dark"] {
+  --paper: #1b100f;
+  --ink: #fff8f2;
+  --muted: #dac6bf;
+  --accent: #ff835a;
+  --line: #503834;
+  --edge: #a48478;
+  --field: #2b1c19;
+  --glow: #53231e;
+  --over: #ffa484;
+  --danger: #ff969b;
+  --ok: #68dfa5;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+}
+*,
+*:before,
+*:after {
+  box-sizing: border-box;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
 .rf {
-  $amber: #ffb020;
-  $line: #34383e;
-  $muted: #b4b8bf;
-  background: #101113;
-  color: #f5f5f3;
+  .rf-logo path {
+    fill: var(--accent);
+  }
+  .rf-mode {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    background: transparent;
+    border: 1px solid var(--edge);
+    border-radius: 30px;
+    color: var(--ink);
+    svg {
+      width: 34px;
+      height: 34px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      padding: 7px;
+      border-radius: 50%;
+      transition:
+        background 0.24s,
+        color 0.24s;
+    }
+  }
+  [data-mode="dark"] & .rf-mode svg:last-child,
+  [data-mode="light"] & .rf-mode svg:first-child {
+    color: var(--field);
+    background: var(--accent);
+  }
+  @media (min-width: 801px) and (max-width: 1060px) {
+    nav > div {
+      gap: 10px;
+    }
+    nav .smallbtn {
+      display: none;
+    }
+  }
+  @media (max-width: 370px) {
+    nav > div {
+      gap: 7px;
+    }
+    .rf-logo {
+      font-size: 19px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &,
+    .rf-btn,
+    .rf-box,
+    .rf-caption,
+    input,
+    select,
+    textarea {
+      transition:
+        background-color 0.26s,
+        color 0.22s,
+        border-color 0.22s,
+        transform 0.2s;
+    }
+    a.rf-row:hover {
+      transform: translateX(4px);
+    }
+    .rf-row {
+      transition:
+        transform 0.2s,
+        color 0.2s;
+    }
+  }
+  $accent: var(--accent);
+  $line: var(--line);
+  $muted: var(--muted);
+  background: var(--paper);
+  color: var(--ink);
   font:
     16px/1.6 RFBody,
     sans-serif;
   min-height: 100vh;
-  color-scheme: dark;
+
   overflow-wrap: anywhere;
   .rf-shell {
     width: 88%;
@@ -36,10 +146,10 @@
     transition: color 0.2s;
   }
   a:hover {
-    color: $amber;
+    color: $accent;
   }
   :focus-visible {
-    outline: 3px solid #ffd083;
+    outline: 3px solid var(--over);
     outline-offset: 5px;
   }
   h1,
@@ -98,7 +208,7 @@
     letter-spacing: -1.4px;
   }
   .rf-links {
-    color: #d8dade;
+    color: var(--ink);
     gap: 36px;
   }
   .rf-btn {
@@ -111,8 +221,8 @@
     font-weight: 800;
     letter-spacing: -0.02em;
     min-height: 54px;
-    background: $amber;
-    color: #101113;
+    background: $accent;
+    color: var(--field);
     border: 1px solid transparent;
     padding: 14px 23px;
     border-radius: 9px;
@@ -132,12 +242,12 @@
   }
   .rf-btn.ghost {
     background: transparent;
-    border: 1px solid #54575b;
-    color: white;
+    border: 1px solid var(--edge);
+    color: var(--ink);
   }
   .rf-btn:hover {
-    background: #ffd083;
-    color: #101113;
+    background: var(--over);
+    color: var(--field);
     transform: translateY(-2px);
   }
   .rf-btn:active {
@@ -160,22 +270,22 @@
       14px RFMono,
       monospace;
     letter-spacing: 0.02em;
-    color: $amber;
+    color: $accent;
     gap: 12px;
   }
   i {
     display: inline-block;
     width: 8px;
     height: 8px;
-    background: $amber;
+    background: $accent;
     border-radius: 50%;
-    box-shadow: 0 0 16px #ffb02080;
+    box-shadow: 0 0 16px #ff754350;
   }
   .rf-show {
     overflow: hidden;
     background: radial-gradient(
       ellipse 36% 60% at 75% 45%,
-      #30241980,
+      var(--glow),
       transparent
     );
   }
@@ -208,18 +318,18 @@
   }
   .rf-scroll b {
     font: 20px RFBody;
-    border: 1px solid #555;
+    border: 1px solid var(--edge);
     border-radius: 30px;
     width: 30px;
     height: 40px;
     display: grid;
     place-items: center;
-    color: white;
+    color: var(--ink);
   }
   .rf-art {
     position: relative;
     height: clamp(500px, 77vh, 830px);
-    background-image: radial-gradient(#ffffff20 0.85px, transparent 1px);
+    filter: drop-shadow(8px 16px 18px #40140520);
     background-size: 24px 24px;
   }
   .rf-art:before,
@@ -228,7 +338,7 @@
     position: absolute;
     top: 48%;
     left: 50%;
-    border: 1px solid #ffffff14;
+    border: 1px solid #ed73482b;
     border-radius: 50%;
     width: 85%;
     aspect-ratio: 1;
@@ -237,7 +347,7 @@
   .rf-art:after {
     width: 65%;
     border-style: dashed;
-    border-color: #ffc06536;
+    border-color: #ed734842;
   }
   .rf-art img,
   .rf-art canvas {
@@ -258,21 +368,21 @@
     transform: translateX(-50%);
     white-space: nowrap;
     z-index: 2;
-    background: #17191ce8;
-    border: 1px solid #424242;
+    background: var(--paper);
+    border: 1px solid var(--edge);
     border-radius: 30px;
     padding: 10px 18px;
     font-size: 12px;
   }
   .rf-caption b {
-    color: white;
+    color: var(--ink);
     font: 600 14px RFBody;
   }
   .rf-cross {
     position: absolute;
     left: 2%;
     top: 2%;
-    color: #818185;
+    color: var(--muted);
     font: 20px RFMono;
   }
   .rf-cross.other {
@@ -303,7 +413,7 @@
   }
   .rf-box,
   .rf-timeline {
-    background: #17191c;
+    background: var(--field);
     border: 1px solid $line;
     border-radius: 16px;
     padding: clamp(16px, 3vw, 42px);
@@ -318,7 +428,7 @@
     padding: 0 0 24px 24px;
     margin-left: 8px;
     color: $muted;
-    border-left: 1px solid #54575b;
+    border-left: 1px solid var(--edge);
   }
   .rf-timeline li:last-child {
     padding-bottom: 0;
@@ -327,7 +437,7 @@
   .rf-timeline li:before {
     content: "";
     position: absolute;
-    background: #61646a;
+    background: var(--edge);
     left: -6px;
     top: 7px;
     width: 11px;
@@ -335,15 +445,15 @@
     border-radius: 50%;
   }
   .rf-timeline li.past:before {
-    background: #47c98b;
+    background: var(--ok);
   }
   .rf-timeline li.current {
-    color: $amber;
+    color: $accent;
     font-weight: 800;
   }
   .rf-timeline li.current:before {
-    background: $amber;
-    box-shadow: 0 0 0 6px #ffb02025;
+    background: $accent;
+    box-shadow: 0 0 0 6px #ff75432b;
   }
   .rf-row {
     flex-wrap: wrap;
@@ -353,7 +463,7 @@
     font-size: 20px;
   }
   .rf-row b {
-    color: $amber;
+    color: $accent;
   }
   .rf-row + .rf-btn {
     margin-top: 24px;
@@ -375,25 +485,25 @@
     padding: 14px 16px;
     min-height: 54px;
     font: 16px RFBody;
-    background: #202328;
-    border: 1px solid #575b62;
+    background: var(--field);
+    border: 1px solid var(--edge);
     border-radius: 8px;
-    color: white;
+    color: var(--ink);
     transition: border 0.2s;
   }
   input:focus,
   textarea:focus,
   select:focus {
-    border-color: $amber;
+    border-color: $accent;
   }
   input[type="hidden"] {
     display: none;
   }
   .rf-error {
-    color: #ff7373;
+    color: var(--danger);
   }
   .rf-success {
-    color: #47c98b;
+    color: var(--ok);
   }
   .rf-foot {
     border-top: 1px solid $line;
