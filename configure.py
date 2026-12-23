@@ -16,6 +16,12 @@ if first:
     env.company.name="RepairFlow"
     params.set_param("auth_signup.invitation_scope", "b2c")
     env["website"].search([],limit=1).write({"homepage_url":"/repairflow", "name":"RepairFlow"})
+# The website invitation scope takes precedence over the global setting.
+if params.get_param("repairflow.portal_configured") != "1":
+    env["website"].search([("homepage_url", "=", "/repairflow")], limit=1).write({
+        "auth_signup_uninvited": "b2c"
+    })
+    params.set_param("repairflow.portal_configured", "1")
 params.set_param("web.base.url", base)
 params.set_param("web.base.url.freeze", "True")
 if first:
