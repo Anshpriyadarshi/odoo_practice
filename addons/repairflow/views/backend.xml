@@ -1,0 +1,72 @@
+<odoo>
+ <record id="list" model="ir.ui.view">
+  <field name="name">rf.job.list</field><field name="model">rf.job</field>
+  <field name="arch" type="xml">
+   <list create="0" decoration-warning="stage=='waiting'" decoration-success="stage=='done'">
+    <field name="name"/><field name="visit"/><field name="customer"/><field name="device"/>
+    <field name="tech_id"/><field name="stage" widget="badge"/><field name="decision"/>
+    <field name="total"/><field name="invoice_status"/>
+   </list>
+  </field>
+ </record>
+ <record id="kanban" model="ir.ui.view">
+  <field name="name">rf.job.kanban</field><field name="model">rf.job</field>
+  <field name="arch" type="xml">
+   <kanban create="0" default_group_by="stage" records_draggable="0">
+    <templates><t t-name="card">
+     <strong><field name="name"/> · <field name="device"/></strong>
+     <field name="issue"/><field name="tech_id"/><field name="decision"/><field name="stage" widget="badge"/>
+    </t></templates>
+   </kanban>
+  </field>
+ </record>
+ <record id="form" model="ir.ui.view">
+  <field name="name">rf.job.form</field><field name="model">rf.job</field>
+  <field name="arch" type="xml">
+   <form create="0" duplicate="0">
+    <header>
+     <button name="action_receive" type="object" string="Receive phone" groups="repairflow.manager" invisible="stage!='new'" class="btn-primary"/>
+     <button name="action_diagnose" type="object" string="Start diagnosis" invisible="stage not in ('assigned','rejected')" class="btn-primary"/>
+     <button name="action_diagnose" type="object" string="Revise quote" confirm="Withdraw this quote and release its reservation?" invisible="stage not in ('quote','waiting','reserved')"/>
+     <button name="action_quote" type="object" string="Send quote to portal" invisible="stage!='diagnosis'" class="btn-primary"/>
+     <button name="action_retry" type="object" string="Check stock" invisible="stage not in ('waiting','reserved')"/>
+     <button name="action_start" type="object" string="Start repair" invisible="stage!='reserved'" class="btn-primary"/>
+     <button name="action_check" type="object" string="Check quality" invisible="stage!='work'" class="btn-primary"/>
+     <button name="action_pass" type="object" string="Pass and consume part" invisible="stage!='qc'" class="btn-primary"/>
+     <button name="action_invoice" type="object" string="Generate invoice" groups="repairflow.manager" invisible="stage!='ready'" class="btn-primary"/>
+     <button name="action_close" type="object" string="Confirm collection" groups="repairflow.manager" invisible="stage!='billed' or invoice_status!='posted'" class="btn-primary"/>
+     <button name="action_cancel" type="object" string="Cancel job" groups="repairflow.manager" confirm="Cancel this job?" invisible="stage in ('work','qc','ready','billed','done','cancel')"/>
+     <field name="stage" widget="statusbar" statusbar_visible="new,quote,reserved,work,done" readonly="1"/>
+    </header>
+    <sheet>
+     <h1><field name="name" readonly="1"/></h1>
+     <group>
+      <group string="Device intake">
+       <field name="customer" readonly="1"/><field name="phone" readonly="1"/><field name="email" readonly="1"/>
+       <field name="visit" readonly="1"/><field name="brand" readonly="1"/><field name="device" readonly="1"/>
+       <field name="category" readonly="1"/><field name="issue" readonly="1"/>
+      </group>
+      <group string="Work order">
+       <field name="tech_id" groups="repairflow.manager" domain="[('all_group_ids','in',[%(repairflow.tech)d])]" options="{'no_create':True}" readonly="stage not in ('received','assigned','diagnosis','quote','rejected','waiting','reserved')"/>
+       <field name="tech_id" groups="!repairflow.manager" readonly="1"/>
+       <field name="diagnosis" readonly="stage!='diagnosis'"/>
+       <field name="part_id" domain="[('is_storable','=',True),('tracking','=','none')]" options="{'no_create':True}" readonly="stage!='diagnosis'"/>
+       <field name="labour" readonly="stage!='diagnosis'"/><field name="part_cost" readonly="1"/>
+       <field name="tax" readonly="1"/><field name="total" readonly="1"/><field name="decision" readonly="1"/>
+       <field name="notes" readonly="stage in ('new','ready','billed','done','cancel')"/>
+       <field name="quality" readonly="stage!='qc'"/>
+       <field name="invoice_id" groups="repairflow.manager" readonly="1"/>
+       <field name="invoice_status" readonly="1"/>
+      </group>
+     </group>
+     <group string="Activity"><field name="history" readonly="1" nolabel="1"/></group>
+    </sheet>
+   </form>
+  </field>
+ </record>
+ <record id="jobs" model="ir.actions.act_window"><field name="name">Repair jobs</field><field name="res_model">rf.job</field><field name="view_mode">list,kanban,form</field></record>
+ <record id="metrics" model="ir.actions.act_url"><field name="name">Operations</field><field name="url">/repairflow/operations</field><field name="target">new</field></record>
+ <menuitem id="root" name="RepairFlow" groups="repairflow.manager,repairflow.tech"/>
+ <menuitem id="queue" parent="root" action="jobs" sequence="1"/>
+ <menuitem id="analytics" parent="root" action="metrics" groups="repairflow.manager" sequence="2"/>
+</odoo>

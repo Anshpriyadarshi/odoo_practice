@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+job_manager,Job manager,model_rf_job,manager,1,1,0,0
+job_tech,Job technician,model_rf_job,tech,1,1,0,0
+gate_manager,Fence read only,model_rf_gate,manager,1,0,0,0

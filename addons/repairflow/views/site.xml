@@ -1,0 +1,199 @@
+<odoo>
+ <template id="layout" name="RepairFlow layout">&lt;!DOCTYPE html&gt;
+  <html lang="en">
+   <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>RepairFlow</title>
+    <link rel="icon" href="data:,"/>
+    <script>
+      let mode;
+      try { mode = localStorage.getItem("rf-theme"); } catch {}
+      document.documentElement.dataset.mode = ["light","dark"].includes(mode) ? mode :
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+    <t t-call-assets="repairflow.assets" t-js="false"/>
+    <script t-if="rf_home">
+      // Decide before first paint. A failed module must never cover the page.
+      (() => {
+        const page = document.documentElement.dataset;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData || !window.WebGL2RenderingContext) return;
+        page.phone = "loading";
+        setTimeout(() => {
+          if (page.phone === "loading") page.phone = "static";
+        }, 12000);
+        if (location.hash || performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+        page.opening = "logo";
+        const events = new AbortController();
+        const skip = () => {
+          events.abort();
+          page.opening = "skip";
+          window.dispatchEvent(new Event("rf-skip"));
+        };
+        for (const name of ["keydown","wheel","touchmove","click","pagehide"])
+          window.addEventListener(name, skip, {passive:true, signal:events.signal});
+        setTimeout(() => {
+          if (page.opening === "logo") skip();
+        }, 6000);
+        setTimeout(() => events.abort(), 8100);
+      })();
+    </script>
+    <script defer="defer" src="/repairflow/static/src/site.js?v=ember1"></script>
+   </head>
+   <body>
+   <div id="wrap" class="rf">
+    <nav class="rf-shell" aria-label="RepairFlow">
+     <a href="/repairflow" class="rf-logo" aria-label="RepairFlow home"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><path fill="#ffb020" d="M6 3h18l7 7-4 11-7 2 7 10h-9L9 19l2-4h10l2-5H4zM4 16h5L5 33H0z"/></svg>RepairFlow</a>
+     <div class="rf-links"><a href="/repairflow">Home</a><a href="/repairflow#process">How it works</a><a href="/my/repairs">Track repair</a></div>
+     <div>
+      <button type="button" class="rf-mode" aria-label="Dark mode" aria-pressed="false">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>
+      </button>
+      <a t-if="request.env.user._is_public()" href="/web/login?redirect=/my/repairs">Sign in</a>
+      <a t-else="" href="/my/home">Account</a>
+      <a class="rf-btn smallbtn" href="/repairflow/book">Book a repair <span><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></a></div>
+    </nav>
+    <t t-out="0"/>
+    <div class="rf-foot rf-shell"><strong>RepairFlow</strong><a href="/my/repairs">My repairs <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
+   </div>
+   </body>
+  </html>
+ </template>
+ <template id="home" name="RepairFlow home">
+  <t t-call="repairflow.layout">
+   <t t-set="rf_home" t-value="True"/>
+   <button type="button" class="rf-opening" aria-label="Skip introduction">
+    <span class="rf-signature">
+     <svg viewBox="0 0 6047 1040" width="6047" height="1040" role="img" aria-label="RepairFlow">
+      <path fill="var(--accent)" transform="translate(20 0) scale(27)" d="M6 3h18l7 7-4 11-7 2 7 10h-9L9 19l2-4h10l2-5H4zM4 16h5L5 33H0z"/>
+      <path fill="currentColor" d="M1248 785V85H1549Q1615 85 1664 108Q1713 131 1740 173Q1767 215 1767 272V284Q1767 347 1737 387Q1707 426 1663 443V461Q1702 463 1724 488Q1746 513 1746 555V785H1620V573Q1620 548 1607 533Q1594 518 1565 518H1374V785ZM1374 404H1536Q1586 404 1613 377Q1641 351 1641 306V297Q1641 253 1614 226Q1587 200 1536 200H1374ZM2061 799Q1987 799 1931 768Q1874 736 1843 679Q1812 621 1812 543V531Q1812 454 1843 396Q1874 339 1929 307Q1985 276 2059 276Q2132 276 2185 308Q2239 340 2269 397Q2299 454 2299 530V572H1934Q1936 627 1973 660Q2011 694 2065 694Q2119 694 2145 670Q2172 646 2185 617L2284 668Q2270 695 2243 726Q2217 756 2173 778Q2129 799 2061 799ZM1935 482H2177Q2173 436 2141 408Q2109 381 2058 381Q2005 381 1974 408Q1942 436 1935 482ZM2367 985V290H2485V352H2502Q2520 322 2556 299Q2593 276 2661 276Q2722 276 2773 305Q2824 335 2855 392Q2886 449 2886 530V545Q2886 626 2855 683Q2824 740 2773 769Q2722 799 2661 799Q2616 799 2584 788Q2553 777 2534 760Q2515 743 2504 726H2487V985ZM2625 694Q2686 694 2726 655Q2766 616 2766 542V533Q2766 459 2726 420Q2686 381 2625 381Q2565 381 2525 420Q2485 459 2485 533V542Q2485 616 2525 655Q2565 694 2625 694ZM3111 799Q3058 799 3016 781Q2974 762 2950 727Q2925 691 2925 641Q2925 590 2950 556Q2974 521 3018 504Q3061 487 3116 487H3256V458Q3256 421 3233 397Q3210 374 3161 374Q3112 374 3088 396Q3064 418 3056 454L2945 417Q2957 379 2984 347Q3010 315 3054 295Q3099 276 3162 276Q3260 276 3316 325Q3373 374 3373 466V656Q3373 686 3401 686H3441V785H3359Q3323 785 3299 767Q3276 749 3276 719V717H3257Q3253 730 3238 750Q3223 769 3193 784Q3163 799 3111 799ZM3132 701Q3187 701 3221 670Q3256 639 3256 587V577H3125Q3088 577 3067 593Q3046 608 3046 637Q3046 666 3068 683Q3090 701 3132 701ZM3488 785V290H3608V785ZM3548 230Q3515 230 3492 208Q3469 187 3469 152Q3469 117 3492 96Q3515 74 3548 74Q3582 74 3604 96Q3626 117 3626 152Q3626 187 3604 208Q3582 230 3548 230ZM3703 785V290H3821V346H3838Q3850 316 3875 302Q3901 288 3936 288H3996V395H3934Q3885 395 3854 421Q3823 447 3823 501V785ZM4045 785V85H4483V200H4171V377H4458V491H4171V785ZM4536 785V85H4656V785ZM4985 799Q4911 799 4853 769Q4794 739 4760 682Q4727 625 4727 545V530Q4727 450 4760 393Q4794 336 4853 306Q4911 276 4985 276Q5059 276 5118 306Q5177 336 5210 393Q5244 450 5244 530V545Q5244 625 5210 682Q5177 739 5118 769Q5059 799 4985 799ZM4985 692Q5046 692 5085 653Q5124 614 5124 542V533Q5124 461 5085 422Q5047 383 4985 383Q4925 383 4886 422Q4847 461 4847 533V542Q4847 614 4886 653Q4925 692 4985 692ZM5359 785 5286 290H5405L5454 704H5471L5540 290H5734L5803 704H5820L5869 290H5989L5915 785H5715L5646 371H5628L5559 785Z"/>
+     </svg>
+    </span>
+    <span class="rf-skip">Skip intro →</span>
+   </button>
+   <section class="rf-show" id="rf-scene">
+    <div class="rf-shell rf-hero">
+     <div class="rf-intro">
+      <div class="rf-tag"><i/> Smartphone repair</div>
+      <h1>A broken screen.<br/>A clear repair<br/>process.</h1>
+      <p>Book your repair, approve the cost and follow every step until your phone is ready.</p>
+      <div class="rf-actions"><a class="rf-btn" href="/repairflow/book">Book a repair <span><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></a><a class="rf-btn ghost" href="/my/repairs">Track my repair <span>→</span></a></div>
+      <a class="rf-scroll" href="#process"><b>↓</b> Scroll to explore</a>
+     </div>
+     <div class="rf-art" role="img" aria-label="A cracked smartphone separates into layers and receives a new display">
+      <img src="/repairflow/static/src/phone.svg" alt="Cracked phone"/>
+      <canvas aria-hidden="true"/>
+      <span class="rf-cross">+</span><span class="rf-cross other">+</span>
+      <div class="rf-caption"><i/> <span>01 / 06</span> <b>Inspection</b></div>
+     </div>
+    </div>
+   </section>
+   <section id="process" class="rf-shell rf-section">
+    <div class="rf-tag">How it works</div><h2>From drop-off to pickup.</h2>
+    <div class="rf-steps">
+     <article><small>01</small><h3>Book a visit</h3><p>Tell us what happened. Bring your phone to the workshop for inspection.</p></article>
+     <article><small>02</small><h3>Approve the cost</h3><p>Review the part, labour and tax. We check stock when you approve.</p></article>
+     <article><small>03</small><h3>Collect your phone</h3><p>Follow the repair online. Collect your phone after it passes the quality check.</p></article>
+    </div>
+   </section>
+   <section class="rf-shell rf-section rf-pair"><div><div class="rf-tag">Tracking preview</div><h2>See where your repair stands.</h2><a href="/my/repairs" class="rf-btn ghost">Track my repair →</a></div>
+    <ol class="rf-timeline"><li class="past">Quote approved</li><li class="past">Part reserved</li><li class="current">Repair in progress</li><li>Quality check</li><li>Ready for collection</li></ol>
+   </section>
+   <section class="rf-shell rf-section"><h2>Ready to fix your phone?</h2><a href="/repairflow/book" class="rf-btn">Book a repair <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></section>
+   <script type="module" src="/repairflow/static/src/scene.js?v=cinema1"></script>
+  </t>
+ </template>
+ <template id="book" name="Book a repair">
+  <t t-call="repairflow.layout">
+   <section class="rf-shell rf-section">
+    <div class="rf-tag">Device intake</div><h1>Book a repair</h1>
+    <p t-if="error" class="rf-error" role="alert" t-out="error"/>
+    <form method="post" class="rf-grid" action="/repairflow/book">
+     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+     <input type="hidden" name="token" t-att-value="token"/>
+     <label t-foreach="[('customer','Customer name','text'),('phone','Contact number','tel'),('email','Email address','email'),('visit','Preferred visit date','date'),('brand','Phone brand','text'),('device','Phone model','text')]" t-as="f">
+      <t t-out="f[1]"/><input t-att-name="f[0]" t-att-type="f[2]" t-att-min="today if f[0]=='visit' else None" t-att-value="v.get(f[0])" required="required" maxlength="150"/>
+     </label>
+     <label>Problem category<select name="category" required="required"><option value="">Choose a problem</option><option t-foreach="categories" t-as="c" t-att-value="c[0]" t-att-selected="v.get('category')==c[0]" t-out="c[1]"/></select></label>
+     <label>Problem description<textarea name="issue" required="required" maxlength="1500" t-out="v.get('issue','')"/></label>
+     <div><button class="rf-btn">Submit booking <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+    </form>
+   </section>
+  </t>
+ </template>
+ <template id="repairs" name="My repairs">
+  <t t-call="repairflow.layout">
+   <section class="rf-shell rf-section">
+    <h1>My repairs</h1>
+    <t t-foreach="['Current repairs','Repair history']" t-as="title">
+     <h3 t-out="title"/>
+     <t t-set="group" t-value="jobs.filtered(lambda x: (x.stage in ('done','cancel')) == bool(title_index))"/>
+     <p t-if="not group">No records here yet.</p>
+     <a t-foreach="group" t-as="j" class="rf-row" t-att-href="'/my/repairs/%d'%j.id">
+      <strong t-field="j.name"/><span><t t-out="j.brand"/> <t t-out="j.device"/> · <t t-out="j.issue"/></span>
+      <span t-field="j.visit"/><b t-out="labels[j.stage]"/> →
+     </a>
+    </t>
+    <a href="/repairflow/book" class="rf-btn">Book a repair <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+   </section>
+  </t>
+ </template>
+ <template id="detail" name="Repair tracker">
+  <t t-call="repairflow.layout">
+   <section class="rf-shell rf-section" t-att-data-rf-state="j._fingerprint()" t-att-data-key="j.id">
+    <a href="/my/repairs">← My repairs</a>
+    <p t-if="created" role="status" class="rf-success">Booking received. Keep this reference.</p>
+    <p t-if="error" role="alert" class="rf-error" t-out="error"/>
+    <p class="rf-error" id="rf-network" role="alert" hidden="hidden">Unable to refresh. Showing the last confirmed update.</p>
+    <h1><t t-out="j.name"/> · <t t-out="j.brand"/> <t t-out="j.device"/></h1>
+    <div class="rf-pair">
+     <div>
+      <div class="rf-tag" id="rf-state" t-out="labels[j.stage]"/>
+      <p t-if="j.stage=='waiting'">Your quotation is approved. We are waiting for a replacement part.</p>
+      <p><span t-field="j.visit"/> · <t t-out="j.issue"/></p>
+      <div class="rf-box" t-if="j.decision!='draft'">
+       <h3>Quote v<t t-out="j.version"/> · <span t-field="j.decision"/></h3>
+       <p t-out="j.diagnosis"/>
+       <div class="rf-row"><t t-out="j.part_id.name"/><span t-field="j.part_cost"/></div>
+       <div class="rf-row">Labour <span t-field="j.labour"/></div>
+       <div class="rf-row">Tax in total <span t-field="j.tax"/></div>
+       <div class="rf-row"><strong>Total</strong><strong t-field="j.total"/></div>
+       <form t-if="j.stage=='quote'" method="post" class="rf-actions">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><input type="hidden" name="version" t-att-value="j.version"/>
+        <button class="rf-btn" name="answer" value="yes">Approve quote</button>
+        <button class="rf-btn ghost" name="answer" value="no">Reject quote</button>
+       </form>
+      </div>
+      <p t-if="j.completed">Collected <span t-field="j.completed"/></p>
+      <t t-if="j.invoice_id and j.invoice_id.state=='posted'">
+       <a class="rf-btn" t-att-href="'/my/invoices/%d'%j.invoice_id.id">View invoice <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+       <span t-field="j.invoice_id.payment_state"/>
+      </t>
+      <p t-if="j.invoice_id and j.invoice_id.state=='draft'">Invoice in draft</p>
+      <div><img class="rf-qr" t-att-src="j._qr()" alt="Scan to track this repair"/><a t-att-href="'/my/repairs/%d'%j.id">Tracking link</a></div>
+     </div>
+     <ol class="rf-timeline">
+      <li t-foreach="route" t-as="s" t-att-class="'current' if s==j.stage else ('past' if s_index &lt; route.index(j.stage) else '')" t-out="labels[s]"/>
+     </ol>
+    </div>
+   </section>
+  </t>
+ </template>
+ <template id="operations" name="Workshop operations">
+  <t t-call="repairflow.layout"><section class="rf-shell rf-section">
+   <h1>Workshop operations</h1>
+   <div class="rf-grid">
+    <div t-foreach="cards" t-as="c" class="rf-row"><t t-out="c[0]"/><strong t-out="c[1]"/></div>
+    <t t-foreach="[('Technician workload',team),('Categories',categories.items())]" t-as="table">
+     <div><h3 t-out="table[0]"/><div t-foreach="table[1]" t-as="r" class="rf-row"><t t-out="r[0]"/><strong t-out="r[1]"/></div></div>
+    </t>
+   </div>
+   <h3>Open jobs</h3><p t-if="not active">No open repairs.</p>
+   <a class="rf-row" t-foreach="active" t-as="j" t-att-href="'/odoo/rf.job/%d'%j.id"><strong t-field="j.name"/><span t-out="j.device"/><span t-out="j.tech_id.name or 'Unassigned'"/><span t-out="labels[j.stage]"/> <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+  </section></t>
+ </template>
+ <template id="portal_link" inherit_id="portal.portal_my_home">
+  <xpath expr="//div[hasclass('o_portal_docs')]" position="before"><a class="btn btn-primary mb-3" href="/my/repairs">My repairs</a></xpath>
+ </template>
+</odoo>
