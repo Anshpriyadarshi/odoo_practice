@@ -13,6 +13,31 @@
           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     </script>
     <t t-call-assets="repairflow.assets" t-js="false"/>
+    <script t-if="rf_home">
+      // Decide before first paint. A failed module must never cover the page.
+      (() => {
+        const page = document.documentElement.dataset;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData || !window.WebGL2RenderingContext) return;
+        page.phone = "loading";
+        setTimeout(() => {
+          if (page.phone === "loading") page.phone = "static";
+        }, 12000);
+        if (location.hash || performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+        page.opening = "logo";
+        const events = new AbortController();
+        const skip = () => {
+          events.abort();
+          page.opening = "skip";
+          window.dispatchEvent(new Event("rf-skip"));
+        };
+        for (const name of ["keydown","wheel","touchmove","click","pagehide"])
+          window.addEventListener(name, skip, {passive:true, signal:events.signal});
+        setTimeout(() => {
+          if (page.opening === "logo") skip();
+        }, 6000);
+        setTimeout(() => events.abort(), 8100);
+      })();
+    </script>
     <script defer="defer" src="/repairflow/static/src/site.js?v=ember1"></script>
    </head>
    <body>
@@ -37,6 +62,14 @@
  </template>
  <template id="home" name="RepairFlow home">
   <t t-call="repairflow.layout">
+   <t t-set="rf_home" t-value="True"/>
+   <button type="button" class="rf-opening" aria-label="Skip introduction">
+    <span class="rf-signature">
+     <svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M6 3h18l7 7-4 11-7 2 7 10h-9L9 19l2-4h10l2-5H4zM4 16h5L5 33H0z"/></svg>
+     <span>RepairFlow</span>
+    </span>
+    <span class="rf-skip">Skip intro →</span>
+   </button>
    <section class="rf-show" id="rf-scene">
     <div class="rf-shell rf-hero">
      <div class="rf-intro">
@@ -66,7 +99,7 @@
     <ol class="rf-timeline"><li class="past">Quote approved</li><li class="past">Part reserved</li><li class="current">Repair in progress</li><li>Quality check</li><li>Ready for collection</li></ol>
    </section>
    <section class="rf-shell rf-section"><h2>Ready to fix your phone?</h2><a href="/repairflow/book" class="rf-btn">Book a repair <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M4 3H15V14" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></section>
-   <script type="module" src="/repairflow/static/src/scene.js?v=ember1"></script>
+   <script type="module" src="/repairflow/static/src/scene.js?v=cinema1"></script>
   </t>
  </template>
  <template id="book" name="Book a repair">

@@ -1,100 +1,12 @@
 // One on-demand renderer. Scroll progress drives all transforms.
 const root = document.querySelector("#rf-scene");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-// Run before the optional 3D libraries load. The poster and WebGL canvas
-// share one move so the handoff doesn't restart the entrance.
-function enterHome() {
-  if (!root || motion.matches || !root.animate || scrollY || location.hash)
-    return;
-  const animations = [];
-  function enter(el, frames, duration, delay = 0) {
-    if (!el) return;
-    animations.push(
-      el.animate(frames, {
-        id: "rf-entry",
-        duration,
-        delay,
-        fill: "backwards",
-        easing: "cubic-bezier(.2,.78,.22,1)",
-      }),
-    );
-  }
-  const settled = { opacity: 1, transform: "none" };
-  enter(
-    document.querySelector(".rf-logo svg"),
-    [
-      { opacity: 0.25, transform: "rotate(-32deg) scale(.55)" },
-      { opacity: 1, transform: "rotate(5deg) scale(1.08)", offset: 0.68 },
-      settled,
-    ],
-    560,
-  );
-  [".rf-tag", "h1", "p", ".rf-actions", ".rf-scroll"].forEach((selector, i) => {
-    enter(
-      root.querySelector(".rf-intro " + selector),
-      [
-        {
-          opacity: selector === ".rf-actions" ? 0.7 : 0.18,
-          transform: "translateY(" + (i === 1 ? 34 : 16) + "px)",
-        },
-        settled,
-      ],
-      540,
-      i * 85,
-    );
-  });
-  root.querySelectorAll(".rf-art img, .rf-art canvas").forEach((el) => {
-    enter(
-      el,
-      [
-        {
-          opacity: 0.15,
-          transform: "translate(10%, 8%) rotate(-19deg) scale(.74)",
-        },
-        {
-          opacity: 1,
-          transform: "translate(0,-1%) rotate(1.5deg) scale(1.015)",
-          offset: 0.72,
-        },
-        settled,
-      ],
-      1050,
-    );
-  });
-  enter(
-    root.querySelector(".rf-caption"),
-    [{ opacity: 0 }, { opacity: 1 }],
-    340,
-    620,
-  );
-  const events = new AbortController();
-  function finish() {
-    events.abort();
-    animations.forEach((a) => a.cancel());
-  }
-  for (const name of [
-    "wheel",
-    "touchstart",
-    "keydown",
-    "pointerdown",
-    "pagehide",
-  ])
-    window.addEventListener(name, finish, {
-      passive: true,
-      signal: events.signal,
-    });
-  motion.addEventListener("change", finish, { signal: events.signal });
-  Promise.allSettled(animations.map((a) => a.finished)).then(() =>
-    events.abort(),
-  );
+const page = document.documentElement.dataset;
+function fallback() {
+  page.phone = "static";
+  page.opening = "skip";
 }
-enterHome();
-if (
-  root &&
-  !motion.matches &&
-  !navigator.connection?.saveData &&
-  window.WebGL2RenderingContext
-) {
+if (root && page.phone === "loading") {
   // Avoid fetching the animation engines on static pages or low-data visits.
   const lib = "/repairflow/static/lib/";
   const load = (name) =>
@@ -112,9 +24,11 @@ if (
     load("ScrollTrigger"),
   ])
     .then(([T]) => {
-      if (!motion.matches) setup(T);
+      if (page.phone !== "loading") return;
+      if (motion.matches) fallback();
+      else setup(T);
     })
-    .catch(() => root.querySelector(".rf-art").classList.remove("loaded"));
+    .catch(fallback);
 }
 function setup(T) {
   const art = root.querySelector(".rf-art"),
@@ -437,14 +351,63 @@ function setup(T) {
   scene.add(new T.HemisphereLight(0xffffff, 0x888899, 1.7));
   let raf = 0,
     disposed = false;
+  // Orbit the camera around the same mesh that ScrollTrigger controls.
+  const orbit = { angle: page.opening === "logo" ? -2.32 : 0 };
+  let distance = 15,
+    revealTimer,
+    flight;
+  function settle() {
+    clearTimeout(revealTimer);
+    flight?.kill();
+    orbit.angle = 0;
+    draw();
+  }
+  window.addEventListener("rf-skip", settle, { once: true });
+  function firstFrame() {
+    page.phone = "ready";
+    art.classList.add("loaded");
+    if (page.opening !== "logo") return;
+    const splash = document.querySelector(".rf-opening");
+    // Measure the visible logo, not the network time before it appeared.
+    const elapsed =
+      splash.querySelector("svg").getAnimations()[0]?.currentTime || 0;
+    revealTimer = setTimeout(
+      () => {
+        if (disposed || page.opening !== "logo") return;
+        page.opening = "reveal";
+        flight = gs.to(orbit, {
+          angle: 0,
+          duration: 1.55,
+          delay: 0.26,
+          ease: "power2.inOut",
+          onUpdate: draw,
+          onComplete() {
+            page.opening = "done";
+          },
+        });
+      },
+      Math.max(0, 1320 - elapsed),
+    );
+  }
   function draw() {
     if (!raf && !document.hidden && !disposed)
       raf = requestAnimationFrame(() => {
         raf = 0;
         const bounds = art.getBoundingClientRect();
-        if (bounds.bottom < 0 || bounds.top > innerHeight) return;
+        if (page.phone === "static") return;
+        if (
+          page.phone === "ready" &&
+          (bounds.bottom < 0 || bounds.top > innerHeight)
+        )
+          return;
+        camera.position.set(
+          distance * Math.sin(orbit.angle),
+          0,
+          distance * Math.cos(orbit.angle),
+        );
+        camera.lookAt(0, 0, 0);
         renderer.render(scene, camera);
-        art.classList.add("loaded");
+        if (page.phone === "loading") firstFrame();
       });
   }
   function resize() {
@@ -456,7 +419,7 @@ function setup(T) {
     );
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.position.z = Math.max(14.4, 12.5 / camera.aspect);
+    distance = Math.max(14.4, 12.5 / camera.aspect);
     camera.updateProjectionMatrix();
     draw();
   }
@@ -589,6 +552,9 @@ function setup(T) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    window.removeEventListener("rf-skip", settle);
+    settle();
+    fallback();
     cancelAnimationFrame(raf);
     io.disconnect();
     window.removeEventListener("rf-theme", tint);

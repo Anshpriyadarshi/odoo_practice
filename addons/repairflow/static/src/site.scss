@@ -592,3 +592,147 @@ button {
     }
   }
 }
+
+// Keep the poster exclusive to the static experience.
+html[data-phone="loading"] .rf-art img,
+html[data-phone="ready"] .rf-art img,
+html[data-phone="static"] .rf-art canvas,
+html[data-phone="loading"] .rf-caption {
+  display: none;
+}
+.rf-opening {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-opening="logo"] .rf-opening,
+  html[data-opening="reveal"] .rf-opening {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    color: var(--ink);
+    background: radial-gradient(
+      ellipse at center,
+      var(--glow),
+      var(--paper) 62%
+    );
+    .rf-signature {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.16em;
+      font:
+        650 clamp(38px, 10vw, 94px)/1 RFSpace,
+        sans-serif;
+      letter-spacing: -0.07em;
+      svg {
+        width: 1.06em;
+        color: var(--accent);
+        animation: rf-mark 0.78s cubic-bezier(0.2, 0.78, 0.22, 1) both;
+      }
+      span {
+        animation: rf-type 0.72s 0.24s cubic-bezier(0.18, 0.8, 0.24, 1) both;
+      }
+      &:after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -0.36em;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--accent),
+          transparent
+        );
+        animation: rf-line 1.4s ease-in-out infinite alternate;
+      }
+    }
+    .rf-skip {
+      position: absolute;
+      bottom: 7%;
+      font:
+        14px RFMono,
+        monospace;
+      color: var(--muted);
+    }
+  }
+  html[data-opening="reveal"] .rf-opening {
+    pointer-events: none;
+    animation: rf-exit 0.52s ease-in both;
+  }
+  html[data-opening="reveal"] .rf-intro > * {
+    animation: rf-rise 0.65s 0.3s cubic-bezier(0.2, 0.78, 0.22, 1) backwards;
+    &:nth-child(2) {
+      animation-delay: 0.39s;
+    }
+    &:nth-child(n + 3) {
+      animation-delay: 0.49s;
+    }
+  }
+  html[data-phone="loading"] .rf-art:after {
+    animation: rf-pulse 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes rf-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-55deg);
+  }
+  70% {
+    transform: scale(1.1) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rf-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-12px);
+  }
+  to {
+    clip-path: inset(0 -10% 0 0);
+    transform: none;
+  }
+}
+@keyframes rf-line {
+  from {
+    transform: scaleX(0.08);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes rf-exit {
+  to {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes rf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rf-pulse {
+  to {
+    border-color: var(--accent);
+    opacity: 0.55;
+  }
+}
